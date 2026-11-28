@@ -148,7 +148,7 @@ rpmfusion() {
 
 install_deps() {
   [ -n "$family" ] ||
-    die "unsupported distro ($ID ${VERSION_ID:-})${rhel_note:-}: install the packages by hand (see README), then --no-deps"
+    die "unsupported distro ($ID ${VERSION_ID:-})${rhel_note:-}: install the packages by hand (see docs/install.md), then --no-deps"
 
   list=$(packages "$family" | tr '\n' ' ')
   say "System packages ($family): $list"
