@@ -2,8 +2,6 @@
 
 **Let your coding agent show you, instead of telling you.**
 
-![Frames of a demo an agent built: a diff, walked through](docs/hero.webp)
-
 Your agent finishes and hands you a forty-file diff and a summary you
 skim. With demo-kit it answers with a short narrated video instead: the
 code, the diff, a terminal, the app itself, and a voice pointing at what

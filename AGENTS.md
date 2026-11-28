@@ -19,8 +19,6 @@ port's history is `PLAN.md`.
   user's config
 - `install.sh` changes: `shellcheck`, then the CI install job (or the
   same containers locally with Docker)
-- README pictures: `docs/`, WebP, under 500 KB each, cut from a demo,
-  with nothing machine-specific in frame (home paths, hosts, URLs)
 - Branch + PR per change; Conventional Commits
 
 ## desk
