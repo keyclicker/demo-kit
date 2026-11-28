@@ -1,7 +1,8 @@
 # demo-kit: notes for agents
 
 How the pieces work and why, for whoever changes them. Users read
-`README.md`; the port's history is `PLAN.md`.
+`README.md` (the pitch, kept short) and `docs/` (the reference); the
+port's history is `PLAN.md`.
 
 ## Rules
 
@@ -9,7 +10,7 @@ How the pieces work and why, for whoever changes them. Users read
   `internal/` only for what several binaries share: `config` (the one
   config file), `paths` (XDG dirs), `encode` (H.264 choice)
 - A new setting: field + doc in `internal/config` (schema, default,
-  `resolve` check), the README's key table. Every binary has
+  `resolve` check), `docs/config.md`'s key table. Every binary has
   `<bin> config [KEY]`. Secrets only via env / `.env`, never config,
   and read only through `Config.Secret` (env first, then `.env`):
   `.env` is never exported, so nothing spawned sees it
@@ -18,6 +19,8 @@ How the pieces work and why, for whoever changes them. Users read
   user's config
 - `install.sh` changes: `shellcheck`, then the CI install job (or the
   same containers locally with Docker)
+- README pictures: `docs/`, WebP, under 500 KB each, cut from a demo,
+  with nothing machine-specific in frame (home paths, hosts, URLs)
 - Branch + PR per change; Conventional Commits
 
 ## desk
