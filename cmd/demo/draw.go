@@ -93,34 +93,57 @@ func fade(img *image.RGBA, r image.Rectangle) {
 
 // ---- Text ----
 
-// JetBrains Mono 2.304 (OFL, fonts/OFL.txt), embedded: no font to
-// install, same look on every machine
+// The fonts, embedded (OFL, licenses in fonts/): no font to install,
+// same look on every machine. JetBrains Mono 2.304 draws code and
+// terminals; Swinter Display (an Inter build, made static with its
+// Helvetica-mode features frozen: scripts/update-swinter.py) draws
+// slides and captions.
 var (
 	//go:embed fonts/JetBrainsMono-Regular.ttf
 	monoRegular []byte
 
 	//go:embed fonts/JetBrainsMono-Bold.ttf
 	monoBold []byte
+
+	//go:embed fonts/SwinterDisplay-Regular.ttf
+	sansRegular []byte
+
+	//go:embed fonts/SwinterDisplay-Bold.ttf
+	sansBold []byte
 )
 
-// monoFonts parses both weights once; faces are made per drawing, as
-// a face isn't safe for concurrent use.
-var monoFonts = sync.OnceValue(func() [2]*opentype.Font {
-	var fonts [2]*opentype.Font
-	for i, ttf := range [][]byte{monoRegular, monoBold} {
-		f, err := opentype.Parse(ttf)
-		if err != nil {
-			panic(fmt.Sprintf("embedded font: %v", err)) // a broken build
-		}
-		fonts[i] = f
-	}
-	return fonts
-})
+var (
+	// mono's advance is 0.6 em: at sizes that are multiples of 5 a
+	// column is whole pixels
+	mono = newFamily(monoRegular, monoBold)
+	sans = newFamily(sansRegular, sansBold)
+)
 
-// monoFace is JetBrains Mono at size px. Its advance is 0.6 em: at
-// sizes that are multiples of 5 a column is whole pixels.
-func monoFace(bold bool, size float64) font.Face {
-	face, err := opentype.NewFace(monoFonts()[btoi(bold)],
+// family is an embedded typeface in two weights, regular and bold,
+// parsed once on first use.
+type family struct {
+	fonts func() [2]*opentype.Font
+}
+
+// newFamily wraps a typeface's two weights.
+func newFamily(regular, bold []byte) family {
+	return family{sync.OnceValue(func() [2]*opentype.Font {
+		var fonts [2]*opentype.Font
+		for i, ttf := range [][]byte{regular, bold} {
+			f, err := opentype.Parse(ttf)
+			if err != nil {
+				panic(fmt.Sprintf("embedded font: %v", err)) // a broken build
+			}
+			fonts[i] = f
+		}
+		return fonts
+	})}
+}
+
+// face is the family at size px. Make one per drawing: a face isn't
+// safe for concurrent use.
+func (f family) face(bold bool, size float64) font.Face {
+	face, err := opentype.NewFace(f.fonts()[btoi(bold)],
 		&opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})
 	if err != nil {
 		panic(fmt.Sprintf("font face: %v", err)) // only bad options fail
@@ -159,11 +182,11 @@ func clip(s string, n int) string {
 // maxGlyphsNamed caps how many missing characters a warning names.
 const maxGlyphsNamed = 8
 
-// warnGlyphs warns, on w, of the characters in texts JetBrains Mono
-// has no glyph for (emoji, CJK): each draws as a box. where names the
-// part, e.g. "scene 3". Control characters aside: they're never drawn.
-func warnGlyphs(w io.Writer, where string, texts []string) {
-	mono := monoFonts()[0]
+// warnGlyphs warns, on w, of the characters in texts fam has no glyph
+// for (emoji, CJK): each draws as a box. where names the part, e.g.
+// "scene 3". Control characters aside: they're never drawn.
+func warnGlyphs(w io.Writer, fam family, where string, texts []string) {
+	regular := fam.fonts()[0]
 	var buf sfnt.Buffer
 	seen := map[rune]bool{}
 	var missing []string
@@ -176,7 +199,7 @@ func warnGlyphs(w io.Writer, where string, texts []string) {
 			seen[r] = true
 
 			// Glyph 0 is .notdef: the box
-			if i, err := mono.GlyphIndex(&buf, r); err == nil && i == 0 {
+			if i, err := regular.GlyphIndex(&buf, r); err == nil && i == 0 {
 				missing = append(missing, strconv.Quote(string(r)))
 			}
 		}

@@ -87,12 +87,13 @@ func (s SlideSpec) blocks() []textBlock {
 func newBlock(texts []string, bold bool, size float64,
 	col color.Color) textBlock {
 
-	face := monoFace(bold, size)
-	cols := slideWidth / textWidth(face, "M")
+	face := sans.face(bold, size)
+	width := func(s string) int { return textWidth(face, s) }
 
 	var lines []string
 	for _, t := range texts {
-		lines = append(lines, splitWords(strings.TrimSpace(t), cols)...)
+		lines = append(lines,
+			splitBy(strings.TrimSpace(t), slideWidth, width)...)
 	}
 	return textBlock{lines: lines, face: face, rowH: int(size * 1.35),
 		col: col}

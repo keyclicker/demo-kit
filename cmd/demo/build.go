@@ -117,7 +117,7 @@ func loadScript(path string) (*Script, error) {
 			return nil, fmt.Errorf("scene %d: %w", sc.num, err)
 		}
 		if sc.Slide != nil {
-			warnGlyphs(os.Stderr, fmt.Sprintf("scene %d", sc.num),
+			warnGlyphs(os.Stderr, sans, fmt.Sprintf("scene %d", sc.num),
 				sc.Slide.texts())
 		}
 	}
@@ -606,16 +606,18 @@ func (b *builder) build(ctx context.Context, video string) error {
 // finalFilter is the final encode's picture: a band of its own under
 // the frame for captions, so they never hide code, and with captions
 // (none when nothing is said: libass refuses an empty file) burned in
-// on the CPU (libass); the caller adds the encoder's upload. Sizes are in
+// on the CPU (libass) in sans, from the work dir's fonts/
+// (writeSidecars); the caller adds the encoder's upload. Sizes are in
 // libass units: 288 = the video's height.
 func finalFilter(captions bool) string {
 	vf := fmt.Sprintf("pad=%d:%d:0:0:color=0x0d1117", frameW,
 		frameH+captionBand)
 	if captions {
-		style := "FontName=DejaVu Sans,FontSize=10," +
+		style := "FontName=Swinter Display,FontSize=10," +
 			"PrimaryColour=&H00FFFFFF,BorderStyle=1,Outline=0,Shadow=0," +
 			"MarginV=6"
-		vf += ",subtitles=captions.srt:force_style='" + style + "'"
+		vf += ",subtitles=captions.srt:fontsdir=fonts:force_style='" +
+			style + "'"
 	}
 	return vf
 }
@@ -843,7 +845,7 @@ func codeShots(ctx context.Context, s Scene, n int, cuts []int) (shots,
 	if err != nil {
 		return nil, err
 	}
-	warnGlyphs(os.Stderr, fmt.Sprintf("scene %d", s.num), l.texts())
+	warnGlyphs(os.Stderr, mono, fmt.Sprintf("scene %d", s.num), l.texts())
 
 	if s.Steps == nil {
 		r, err := drawListing(l, highlight{})
@@ -1054,11 +1056,17 @@ func (b *builder) writeSidecars() error {
 		"audio.txt":    concatList(audios),
 		"captions.srt": srt(b.cues),
 		"chapters.txt": ffmetadata(b.script.Title, chs),
+
+		// libass reads every file in its fontsdir: just the font
+		"fonts/SwinterDisplay-Regular.ttf": string(sansRegular),
 	}
 
 	for name, data := range files {
-		err := os.WriteFile(filepath.Join(b.work, name), []byte(data), 0o644)
-		if err != nil {
+		path := filepath.Join(b.work, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 			return err
 		}
 	}

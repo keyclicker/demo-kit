@@ -647,7 +647,7 @@ func prefixRuns(lines [][]run, n int) [][]run {
 func (sc *screen) draw(lines [][]run) *image.RGBA {
 	m := sc.size
 	img := newCanvas(frameH)
-	regular, bold := monoFace(false, m.fontSize), monoFace(true, m.fontSize)
+	regular, bold := mono.face(false, m.fontSize), mono.face(true, m.fontSize)
 	adv := textWidth(regular, "M")
 
 	fill(img, 0, 0, frameW, fileRowH, colFileBG)

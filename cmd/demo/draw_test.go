@@ -205,6 +205,20 @@ func TestSlideCheck(t *testing.T) {
 	}
 }
 
+// Slide text wraps by its drawn width, not by a column count
+func TestSlideWraps(t *testing.T) {
+	text := strings.Repeat("Wide words wrap by width ", 6)
+	b := SlideSpec{Title: "T", Text: text}.blocks()[1]
+	if len(b.lines) < 2 {
+		t.Fatalf("not wrapped: %q", b.lines)
+	}
+	for _, l := range b.lines {
+		if w := textWidth(b.face, l); w > slideWidth {
+			t.Fatalf("%q: %d px, wider than %d", l, w, slideWidth)
+		}
+	}
+}
+
 func TestDuckVolume(t *testing.T) {
 	got := duckVolume(timing{Starts: []float64{1}, Ends: []float64{2}})
 	want := "1-0.750*max(0,clip((t-0.850)/0.150,0,1)*clip((2.400-t)/0.400,0,1))"
@@ -300,14 +314,14 @@ func TestRunSessionsInOrder(t *testing.T) {
 // Characters the font lacks are named once; the rest pass quietly
 func TestWarnGlyphs(t *testing.T) {
 	var out strings.Builder
-	warnGlyphs(&out, "scene 3", []string{"sound 🔊 on", "🔊\r│ café"})
+	warnGlyphs(&out, mono, "scene 3", []string{"sound 🔊 on", "🔊\r│ café"})
 	want := `demo: scene 3: no glyph for "🔊": it draws as a box` + "\n"
 	if out.String() != want {
 		t.Fatalf("got %q, want %q", out.String(), want)
 	}
 
 	out.Reset()
-	warnGlyphs(&out, "code", []string{"plain ├── ascii…"})
+	warnGlyphs(&out, mono, "code", []string{"plain ├── ascii…"})
 	if out.Len() != 0 {
 		t.Fatalf("warned on drawable text: %q", out.String())
 	}

@@ -98,26 +98,26 @@ esac
 # ===== System packages =====
 
 # Package names per family: X server, window manager, X tools, recording,
-# input and screenshots for agents, caption font, git, Go, sound (pw-play,
-# pw-record), a terminal, the browser.
+# input and screenshots for agents, git, Go, sound (pw-play, pw-record),
+# a terminal, the browser.
 packages() {
   case $1 in
     debian|ubuntu)
       echo tigervnc-standalone-server xauth x11-xserver-utils xfwm4 \
-        ffmpeg xdotool scrot imagemagick fonts-dejavu-core git golang-go \
+        ffmpeg xdotool scrot imagemagick git golang-go \
         pipewire-bin xterm
       [ "$1" = debian ] && echo chromium || echo flatpak
       ;;
     fedora|rhel)
       echo tigervnc-server-minimal xorg-x11-xauth xsetroot xfwm4 ffmpeg \
-        xdotool ImageMagick dejavu-sans-fonts git golang pipewire-utils \
+        xdotool ImageMagick git golang pipewire-utils \
         xterm chromium
       # EPEL 9 has no scrot: screenshots take ImageMagick's import
       [ "$1" = fedora ] && echo scrot
       ;;
     arch)
       echo tigervnc xorg-xauth xorg-xsetroot xfwm4 ffmpeg xdotool scrot \
-        imagemagick ttf-dejavu git go pipewire-audio xterm chromium
+        imagemagick git go pipewire-audio xterm chromium
       ;;
   esac
 }
