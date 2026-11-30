@@ -95,9 +95,9 @@ func fade(img *image.RGBA, r image.Rectangle) {
 
 // The fonts, embedded (OFL, licenses in fonts/): no font to install,
 // same look on every machine. JetBrains Mono 2.304 draws code and
-// terminals; Swinter Display (an Inter build, made static with its
-// Helvetica-mode features frozen: scripts/update-swinter.py) draws
-// slides and captions.
+// terminals; Swinter Display (static Inter Display from the Swinter
+// fork, its Helvetica-mode features frozen into the cmap:
+// scripts/update-swinter.py) draws slides and captions.
 var (
 	//go:embed fonts/JetBrainsMono-Regular.ttf
 	monoRegular []byte

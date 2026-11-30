@@ -346,11 +346,12 @@ change to the tool and the skill by that.
     as code, which `slideShare` counts too)
   - Fonts (`draw.go`, `family`), embedded from `fonts/` (OFL): `mono`,
     JetBrains Mono 2.304, for code and terminals; `sans`, Swinter
-    Display, for slides and captions. Swinter is an Inter build;
-    `scripts/update-swinter.py` makes it static (opsz 32, the display
-    cut) with Helvetica mode frozen into the cmap (`cv01 cv05 cv10
-    ss07 ss08`): x/image reads neither axes nor features, and a
-    renamed family keeps libass off an installed Swinter
+    Display, for slides and captions: static Inter Display from the
+    Swinter fork of Inter (Helvetica mode, `cv01 cv05 cv10 ss07 ss08`,
+    on through `ccmp`). `scripts/update-swinter.py CHECKOUT` builds it
+    with Swinter's Makefile, then freezes those features into the cmap
+    (x/image shapes nothing) and renames the family (libass can't pick
+    an installed Swinter instead)
   - Scenes → x264 intermediates in `demo.scratch/build-*` (`--keep`),
     joined by the concat demuxer; final pass adds a 128 px caption band
     under the picture (1280x1088: captions never hide code), burns

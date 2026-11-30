@@ -3,29 +3,28 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools==4.69.1"]
 # ///
-"""Build demo's sans, Swinter Display, from a Swinter variable font.
+"""Build demo's sans, Swinter Display, from a Swinter checkout.
 
-Swinter is an Inter build. demo draws text with golang.org/x/image,
-which reads neither variation axes nor OpenType features, so both are
-settled here: static instances at display optical size (opsz 32), with
-Inter's "Helvetica mode" features frozen into the cmap.
+Swinter is an Inter fork (its `swinter` branch): Helvetica mode on by
+default. Its static Inter Display (the display optical size) is built
+with its own Makefile. That turns the features on through `ccmp`, which
+a shaper applies; golang.org/x/image shapes nothing, so here they're
+frozen into the cmap too, and the family renamed.
 
-    scripts/update-swinter.py ~/fonts/swinter/SwinterVariable.ttf
+    scripts/update-swinter.py ~/path/to/inter   # on its swinter branch
 
-Writes cmd/demo/fonts/SwinterDisplay-{Regular,Bold}.ttf and the
-license beside the source as Swinter-OFL.txt. Then: go test ./cmd/demo,
-and look at a slide.
+Writes cmd/demo/fonts/SwinterDisplay-{Regular,Bold}.ttf and its license
+as Swinter-OFL.txt. Then: go test ./cmd/demo, and look at a slide.
 """
 
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 
 FAMILY = "Swinter Display"
-OPSZ = 32  # Inter's display end: tighter, sharper at slide sizes
 
 # Helvetica mode: alternate 1 (cv01), l with a tail (cv05), G with a
 # spur (cv10), square punctuation (ss07) and quotes (ss08)
@@ -124,9 +123,6 @@ def rename(font: TTFont, style: str) -> None:
     os2.fsSelection |= FS_BOLD if style == "Bold" else FS_REGULAR
     head.macStyle = MAC_BOLD if style == "Bold" else 0
 
-    for tag in ("STAT",):  # describes axes the instance no longer has
-        if tag in font:
-            del font[tag]
 
 
 # ---- Main ----
@@ -134,14 +130,16 @@ def rename(font: TTFont, style: str) -> None:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        sys.exit("usage: update-swinter.py SwinterVariable.ttf")
+        sys.exit("usage: update-swinter.py SWINTER_CHECKOUT")
 
-    src = Path(sys.argv[1]).expanduser()
+    repo = Path(sys.argv[1]).expanduser().resolve()
     dest = Path(__file__).resolve().parent.parent / "cmd/demo/fonts"
 
-    for style, weight in WEIGHTS.items():
-        font = instantiateVariableFont(
-            TTFont(src), {"opsz": OPSZ, "wght": weight}, static=True)
+    built = {s: f"build/fonts/static/InterDisplay-{s}.ttf" for s in WEIGHTS}
+    subprocess.run(["make", *built.values()], cwd=repo, check=True)
+
+    for style, path in built.items():
+        font = TTFont(repo / path)
         changed = freeze(font)
         rename(font, style)
 
@@ -150,7 +148,7 @@ def main() -> None:
         print(f"{out.relative_to(dest.parent.parent.parent)}: "
               f"{changed} characters remapped")
 
-    shutil.copy(src.with_name("LICENSE.txt"), dest / "Swinter-OFL.txt")
+    shutil.copy(repo / "LICENSE.txt", dest / "Swinter-OFL.txt")
 
 
 if __name__ == "__main__":
