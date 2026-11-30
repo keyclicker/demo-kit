@@ -341,14 +341,23 @@ change to the tool and the skill by that.
     code is, once per scene from its last screen (`screen.fit`), so
     nothing jumps mid-scene
   - `slide` (`slide.go`): `title`, `callout` (110 px, yellow) or `end`,
-    plus `text` and `lines`, centered; a slide that doesn't fit fails
-    (longer text: markdown as code, which `slideShare` counts too)
+    plus `text` and `lines`, centered, in `sans`, wrapped by width
+    (`splitBy`); a slide that doesn't fit fails (longer text: markdown
+    as code, which `slideShare` counts too)
+  - Fonts (`draw.go`, `family`), embedded from `fonts/` (OFL): `mono`,
+    JetBrains Mono 2.304, for code and terminals; `sans`, Swinter
+    Display, for slides and captions: static Inter Display from the
+    Swinter fork of Inter (Helvetica mode, `cv01 cv05 cv10 ss07 ss08`,
+    on through `ccmp`). `scripts/update-swinter.py CHECKOUT` builds it
+    with Swinter's Makefile, then freezes those features into the cmap
+    (x/image shapes nothing) and renames the family (libass can't pick
+    an installed Swinter instead)
   - Scenes → x264 intermediates in `demo.scratch/build-*` (`--keep`),
     joined by the concat demuxer; final pass adds a 128 px caption band
     under the picture (1280x1088: captions never hide code), burns
-    captions (SRT pre-wrapped to 2 lines, libass, CPU), encodes H.264
-    with `internal/encode` (VAAPI or x264) and adds chapters
-    (ffmetadata)
+    captions (SRT pre-wrapped to 2 lines, libass, CPU; `sans` from the
+    work dir's `fonts/`), encodes H.264 with `internal/encode` (VAAPI
+    or x264) and adds chapters (ffmetadata)
   - Previews, to `demo.scratch/<demo>-preview.mp4`, no transcript:
     `--draft` (640x480, x264 ultrafast, no captions, video copied
     through) and `--scene 2,5` (only those)
@@ -368,8 +377,8 @@ change to the tool and the skill by that.
     git still quotes are unquoted, and the tab git ends a `---`/`+++`
     path holding a space with goes first). `context` / `-U`: 3 unless
     set, 0 included
-  - Characters JetBrains Mono lacks (emoji, CJK) draw as boxes: code
-    and slide scenes warn, naming them (`warnGlyphs`); no font added
+  - Characters the font lacks (emoji, CJK) draw as boxes: code and
+    slide scenes warn, naming them (`warnGlyphs`); no font added
   - Overlays (fade, marks) are `color.NRGBA`: `color.RGBA` is
     premultiplied, and a component above its alpha saturates
   - `tree` (`--tree DIR`, `depth`, default 3): a file tree, drawn as
@@ -395,8 +404,8 @@ change to the tool and the skill by that.
     inside a string or comment keeps its colors
   - chroma, `github-dark`; each side of a hunk is lexed whole (new:
     context + added, old: context + removed), so multi-line strings
-    and comments keep their color. Embedded JetBrains Mono 2.304
-    (`fonts/`, OFL), 20 px, wrapped at ~100 columns
+    and comments keep their color. `mono`, 20 px, wrapped at ~100
+    columns
   - Size: the largest of 30, 25, 20 px (`largeMetrics`) that fits one
     frame and wraps no more lines than 20 px does. Most snippets are
     10-30 lines: at a fixed 20 px they filled a quarter of the frame
@@ -469,7 +478,7 @@ change to the tool and the skill by that.
     share (`billOf`): `tts $0.0042 new (3 lines), 9 cached ($0.0150)`,
     plus `N unpriced` (lines cached before receipts, failed lookups;
     a new line's warns)
-- Needs `ffmpeg` (libass, libx264), `ffprobe`, `git`, the DejaVu Sans
-  font (captions); `pw-play` optional. After a change: `go test
+- Needs `ffmpeg` (libass, libx264), `ffprobe`, `git`; `pw-play`
+  optional. After a change: `go test
   ./...`, `./install.sh --no-deps --yes --only demo`
 

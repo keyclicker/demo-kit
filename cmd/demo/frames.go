@@ -156,7 +156,7 @@ func contactSheet(tiles []image.Image, times []float64,
 	rows := (len(tiles) + sheetCols - 1) / sheetCols
 	img := image.NewRGBA(image.Rect(0, 0, frameW, rows*tileH))
 	fill(img, 0, 0, frameW, rows*tileH, colBG)
-	face := monoFace(false, 15)
+	face := mono.face(false, 15)
 
 	for k, tile := range tiles {
 		x, y := k%sheetCols*tileW, k/sheetCols*tileH

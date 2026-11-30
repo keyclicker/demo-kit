@@ -77,30 +77,33 @@ func splitSentences(text string) []string {
 // splitWords cuts s into pieces of at most n characters at spaces, as
 // even as it can, so a long sentence becomes balanced cues.
 func splitWords(s string, n int) []string {
-	runes := utf8.RuneCountInString
-	if runes(s) <= n {
+	return splitBy(s, n, utf8.RuneCountInString)
+}
+
+// splitBy cuts s into pieces at most n wide at spaces, as even as it
+// can, measuring with width. A word wider than n gets a piece alone.
+func splitBy(s string, n int, width func(string) int) []string {
+	if width(s) <= n {
 		return []string{s}
 	}
 
-	pieces := (runes(s) + n - 1) / n
-	target := runes(s) / pieces
+	pieces := (width(s) + n - 1) / n
+	target := width(s) / pieces
 
 	var out []string
-	var cur []string
-	used := 0
+	cur := ""
 	for _, w := range strings.Fields(s) {
-		if used > 0 && (used+1+runes(w) > n || used >= target) {
-			out = append(out, strings.Join(cur, " "))
-			cur, used = nil, 0
+		if cur != "" && (width(cur+" "+w) > n || width(cur) >= target) {
+			out = append(out, cur)
+			cur = ""
 		}
-		if used > 0 {
-			used++
+		if cur != "" {
+			cur += " "
 		}
-		cur = append(cur, w)
-		used += runes(w)
+		cur += w
 	}
-	if len(cur) > 0 {
-		out = append(out, strings.Join(cur, " "))
+	if cur != "" {
+		out = append(out, cur)
 	}
 	return out
 }

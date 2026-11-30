@@ -584,9 +584,9 @@ func drawListing(l *listing, hl highlight) (*render, error) {
 // newPainter sets a painter up to draw l, colored by runs, with hl at
 // m's size: one pane, or a split's two.
 func newPainter(l *listing, runs colors, hl highlight, m metrics) *painter {
-	regular := monoFace(false, m.fontSize)
+	regular := mono.face(false, m.fontSize)
 	p := &painter{listing: l, runs: runs, face: regular,
-		bold: monoFace(true, m.fontSize), hl: hl, rowH: m.rowH,
+		bold: mono.face(true, m.fontSize), hl: hl, rowH: m.rowH,
 		marked: map[string]bool{}}
 	p.adv = font.MeasureString(regular, "M").Round()
 
@@ -1209,7 +1209,7 @@ func cmdCode(args []string) error {
 
 	// What's in it first: drawing a long diff takes a few seconds
 	printListing(l)
-	warnGlyphs(os.Stderr, "code", l.texts())
+	warnGlyphs(os.Stderr, mono, "code", l.texts())
 
 	r, err := drawListing(l, highlight{focusRange, marks})
 	if err != nil {
