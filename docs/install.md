@@ -16,7 +16,8 @@ cd demo-kit
    gets Chromium from Flathub (no snap).
 2. `go build` of `desk`, `demo` and `deskview` into `~/.local/bin`.
 3. A starter config, the `deskview` user service, and the skills linked
-   into `~/.claude/skills` and `~/.codex/skills`.
+   into `~/.claude/skills`, `~/.codex/skills` and
+   `~/.gemini/config/skills`.
 
 Flags: `--yes` (no questions), `--no-deps` (skip packages),
 `--only desk,demo` (build a subset).

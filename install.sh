@@ -247,7 +247,7 @@ fi
 # ===== Skills =====
 
 # Link each skill into every agent's skills dir that exists
-for agent in "$HOME/.claude" "$HOME/.codex"; do
+for agent in "$HOME/.claude" "$HOME/.codex" "$HOME/.gemini/config"; do
   [ -d "$agent" ] || continue
   ask "Link demo-kit's skills into $agent/skills?" || continue
 
