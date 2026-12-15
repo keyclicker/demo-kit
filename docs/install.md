@@ -36,8 +36,7 @@ README.
 directory yourself.
 
 - `demo`: when and how to make a demo video, and how to reply with it
-- `x11-computer-use`: the computer-use toolset as X11 commands on a desk
-  display
+- `x11-computer-use`: X11 tools, display isolation and recording with `desk`
 - `hybrid-browser`: agent-browser for reading and clicking, X11 for the
   rest
 
