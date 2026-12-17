@@ -119,7 +119,10 @@
 
     <script type="module">
       import RFB from "./novnc/core/rfb.js";
+      import { isMac } from "./novnc/core/util/browser.js";
+      import { macSuper } from "./mac-super.js";
 
+      let useMacSuper = false;
       const nav = document.querySelector("nav");
       // token → { token, display, tab, screen, rfb, retry, stopped,
       // viewOnly, control }, in display order
@@ -144,6 +147,9 @@
         rfb.background = "#1a1a1a";
         rfb.viewOnly = !entry.control;
         entry.rfb = rfb;
+        if (useMacSuper && !entry.viewOnly) {
+          entry.releaseModifiers = macSuper(entry.screen, rfb);
+        }
 
         rfb.addEventListener("connect", () => {
           delete entry.screen.dataset.status;
@@ -296,6 +302,7 @@
         const entry = desks.get(current);
         entry.control = !entry.control;
         if (entry.rfb) {
+          entry.releaseModifiers?.();
           entry.rfb.viewOnly = !entry.control;
           entry.rfb.focus();
         }
@@ -305,7 +312,9 @@
       async function poll() {
         try {
           const res = await fetch("api/desktops", { cache: "no-store" });
-          if (res.ok && sync(await res.json())) show();
+          if (!res.ok) return;
+          useMacSuper = isMac() && res.headers.get("Deskview-Mac-Super") === "1";
+          if (sync(await res.json())) show();
         } catch {
           // deskview unreachable: keep the tabs we have
         }
