@@ -40,6 +40,7 @@ tempo = 1.2                             # speed-up, pitch kept (0.5-4)
 
 [deskview]
 addr = "127.0.0.1:8737"
+mac_super = false                   # Mac ⌘ or ⌃⌥⌘ → Super, left ⌥ → Alt
 audio = true
 audio_sink = ""                     # "" = the default output
 hosts = []                          # names a proxy serves it under
