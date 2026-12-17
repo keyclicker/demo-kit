@@ -1,110 +1,116 @@
-# demo-kit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+            srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="demo-kit" width="281">
+  </picture>
+</p>
 
-**Let your coding agent show you, instead of telling you.**
+<p align="center">
+  Let your coding agent show you what changed.
+</p>
 
-Your agent finishes and hands you a forty-file diff and a summary you
-skim. With demo-kit it answers with a short narrated video instead: the
-code, the diff, a terminal, the app itself, and a voice pointing at what
-matters.
+<p align="center">
+  <a href="#installation">
+    <img src="docs/images/badge-go.svg" alt="Go"></a>
+  <a href="#installation">
+    <img src="docs/images/badge-linux.svg" alt="Linux"></a>
+  <a href="#license">
+    <img src="docs/images/badge-license.svg" alt="AGPL-3.0"></a>
+</p>
 
-"demo" is only the catchy name. It's how an agent talks to you: here's
-the feature, here's the pull request, here's how this codebase works,
-here's what I did while you were away.
+<p align="center">
+  <a href="#installation">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#record-a-screen">Record a screen</a>
+</p>
 
-## One small JSON
+A pull request touches forty files. The interesting part is one line.
+demo-kit lets your agent point to that line, explain it out loud and
+show the change running, all in a short video.
 
-It has to be cheap for the agent, or it won't bother. A video is one
-file: a list of scenes, each a picture and the line to say over it.
+Give each scene a picture and a line to say. `demo` draws code, runs
+terminal commands and cuts recordings to fit the narration. The result
+is an MP4 with captions and chapters.
 
-```json
-{"title": "Pausing a recording", "scenes": [
-  {"clip": "artifacts/tour.mp4", "from": 3, "to": 20,
-   "say": "Here's the new pause button."},
+![A code review highlighting one line of a diff](docs/images/preview.png)
 
-  {"term": {"run": ["desk rec pause :20", "desk ls"]}, "steps": [
-    {"say": "Agents use the command."},
-    {"say": "And desk ls shows it paused."}]},
+<p align="center">
+  <em>The narration points to the line that updates the browser URL.</em>
+</p>
 
-  {"code": {"file": "cmd/desk/rec.go", "lines": [528, 570]}, "steps": [
-    {"say": "A pause closes the segment on disk.", "focus": [545, 551]},
-    {"say": "Stop joins them.", "focus": [561, 569],
-     "marks": ["joinSegments"]}]},
+## Installation
 
-  {"code": {"diff": ["origin/master...HEAD"]},
-   "say": "And that's the whole change."}
-]}
-```
-
-```sh
-demo build demo.json     # demo.mp4: voice, captions, chapters
-```
-
-No timeline, no ffmpeg by hand. `demo` makes the speech before it draws
-anything, so it knows how long every line is, and fits the pictures to
-it:
-
-- `clip`: a screen recording. Idle frames go, it speeds up to fit the
-  line, and a step can `zoom` into what it talks about
-- `term`: commands, run on every build and typed as the voice gets to
-  each one
-- `code`: a file, a diff or a file tree, drawn from the repo. `focus`
-  lights lines, `marks` box exact words
-- `image`, `slide`: a diagram or a screenshot, a title card
-
-Speech is cached per line, so a rebuild pays only for what changed. A
-75-second video here: `built in 12.3s`, two cents of speech.
-
-You don't write these. The `demo` skill teaches Claude Code and Codex
-when and how, so you ask:
-
-> Make a demo of this PR.
-
-> Explain how the recorder works.
-
-## Install
+On Linux with systemd, clone the repo and run the [installer][install].
+It asks before installing system packages, building the Go tools and
+linking the agent skills.
 
 ```sh
-git clone https://github.com/keyclicker/demo-kit
+git clone https://github.com/keyclicker/demo-kit.git
 cd demo-kit
 ./install.sh
 ```
 
-It asks before each step: system packages (ffmpeg, TigerVNC, Chromium,
-Go and friends), `go build` into `~/.local/bin`, a starter config, the
-skills. Linux with systemd; [details](docs/install.md).
+Put `~/.local/bin` on your `PATH`. [Configure speech][speech] before
+building a video. The default sends narration text to OpenRouter and
+needs `OPENROUTER_API_KEY`. You can also use a local speech server.
 
-Narration needs a speech key, or a local TTS server
-([config](docs/config.md#speech)):
+## Quick start
 
-```sh
-(umask 077; echo 'OPENROUTER_API_KEY=sk-or-...' >> ~/.config/demo-kit/.env)
+Ask an agent with the `demo` skill to **show the most recent commit in
+a narrated walkthrough**. Or save this scene as `demo.json` in a Git
+checkout and render it yourself.
+
+```json
+{
+  "title": "The last commit",
+  "scenes": [
+    {
+      "term": { "run": ["git show --stat -1 --oneline"] },
+      "say": "Here's what changed in the last commit."
+    }
+  ]
+}
 ```
 
-## Also in the kit
+```sh
+demo build demo.json
+```
 
-To film a real app, an agent needs a screen. These come along, and work
-on their own ([screens](docs/screens.md)):
+Open `demo.mp4` beside the script. Terminal commands run for real in
+the current working directory, even on a rebuild. Review scripts before
+you run them.
 
-- `desk`: a throwaway X display per agent, on the GPU, recorded to mp4,
-  gone when the agent exits
-- `desk browser`: a stock Chromium on it, no automation flags, for
-  [agent-browser](https://github.com/vercel-labs/agent-browser)
-- `deskview`: a web page with a live tab per display, to watch agents
-  work
-- `skills/`: `demo`, `x11-computer-use`, `hybrid-browser`
+The [recorder walkthrough](docs/walkthrough.md) combines a clip,
+terminal commands, highlighted code and a diff in one video.
 
-It isn't a sandbox: an agent on a desk display is still a process
-running as you.
+## Record a screen
+
+Use `desk` for a temporary X display and `deskview` to watch it live.
+Each agent can have its own display, even on a headless Linux machine.
+A separate display still runs with your user account's permissions.
+
+See the [screen guide][screens] for recording controls and the
+[script reference][script] for combining footage with code and diffs.
 
 ## Status
 
-Early. I run it daily on one machine; CI installs it on Debian, Ubuntu,
-Fedora, Rocky and Arch. Issues and PRs welcome. How each piece works,
-and why: [AGENTS.md](AGENTS.md).
+Early and in daily use. The [installer](docs/install.md) covers the
+supported distributions. The bundled skills cover [making videos][script],
+[desktop control](skills/x11-computer-use/SKILL.md) and
+[browser control](skills/hybrid-browser/SKILL.md).
+
+See [AGENTS.md](AGENTS.md) for how the tools fit together.
 
 ## License
 
-[AGPL-3.0-only](LICENSE). Bundled: noVNC's client and pako (MPL-2.0, MIT;
-`cmd/deskview/web/novnc`), JetBrains Mono (OFL, `cmd/demo/fonts`).
+[AGPL-3.0-only][license]. The distribution includes the noVNC client
+(MPL-2.0), pako (MIT) and JetBrains Mono (SIL Open Font License).
+
+[install]: docs/install.md
+[speech]: docs/config.md#speech
+[screens]: docs/screens.md
+[script]: skills/demo/SKILL.md
+[license]: LICENSE
 
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
