@@ -31,7 +31,7 @@ const usageText = `deskview: watch desk displays in a browser
   deskview               serve the page on deskview.addr
   deskview config [KEY]  print the config in effect, or one key's value
 
-Displays come from desk ls; desk's own are view-only, the host display
+Displays come from desk ls; desk's own start view-only, the host display
 (desk.host_vnc) interactive. Sound needs PipeWire.
 `
 

@@ -108,8 +108,8 @@
          deskview's api/desktops (`desk ls --json`) and re-polled, so
          agent desktops come and go as tabs. Tabs only toggle which one
          shows, so switching never reconnects. The host display opens
-         interactive; desk's agent desktops are view-only (their Xvnc
-         ignores VNC input too). Every URL is relative: deskview may sit
+         interactive and agent desktops start view-only.
+         Every URL is relative: deskview may sit
          under a path prefix. -->
     <nav>
       <button class="end" id="control" aria-pressed="false">🖱 control</button>
@@ -147,11 +147,15 @@
 
         rfb.addEventListener("connect", () => {
           delete entry.screen.dataset.status;
+          if (entry.token === current) renderControl();
         });
 
         rfb.addEventListener("disconnect", () => {
           entry.rfb = null;
           if (desks.get(entry.token) !== entry || entry.stopped) return;
+          // A display number can be reused before the next poll.
+          if (entry.viewOnly) entry.control = false;
+          if (entry.token === current) renderControl();
           entry.screen.dataset.status = "reconnecting…";
           entry.retry = setTimeout(() => connect(entry), 2000);
         });
@@ -191,7 +195,7 @@
         nav.insertBefore(tab, next ? desks.get(next).tab : controlButton);
         document.body.append(screen);
 
-        // The host display takes input by default; agent desktops ignore it
+        // Only the host takes input by default.
         const entry = {
           token: desk.token, display: desk.display, tab, screen,
           rfb: null, retry: null, stopped: false,
@@ -216,7 +220,7 @@
       // claimed the host display.
       function tabTitle(desk) {
         const who = desk.owner ? `${desk.owner.name} ${desk.owner.pid}` : null;
-        if (desk.viewOnly) return `view-only · owner: ${who ?? "unknown"}`;
+        if (desk.viewOnly) return `owner: ${who ?? "unknown"}`;
         return who ? `claimed by ${who}` : "";
       }
 
@@ -274,8 +278,7 @@
       }
 
       // ---- control (view-only) toggle ---------------------------------
-      // RFB's viewOnly, live: no reconnect. Agent desktops' Xvnc ignores
-      // VNC input (-Accept*=0), so their toggle stays off.
+      // Keep the choice local to this connection and this browser.
 
       const controlButton = document.getElementById("control");
       let current = null; // token of the shown desktop
@@ -284,9 +287,9 @@
         const entry = desks.get(current);
         if (!entry) return;
 
-        controlButton.disabled = entry.viewOnly;
-        controlButton.title = entry.viewOnly
-          ? "agent desktop: its VNC ignores input"
+        controlButton.disabled = !entry.rfb || !!entry.screen.dataset.status;
+        controlButton.title = entry.control
+          ? "stop sending mouse and keyboard input"
           : "send mouse and keyboard to this desktop";
         controlButton.setAttribute("aria-pressed", String(entry.control));
         controlButton.textContent = entry.control ? "🖱 control" : "👁 view only";
@@ -294,6 +297,7 @@
 
       controlButton.addEventListener("click", () => {
         const entry = desks.get(current);
+        if (!entry) return;
         entry.control = !entry.control;
         if (entry.rfb) {
           entry.rfb.viewOnly = !entry.control;
