@@ -37,8 +37,8 @@ the finished videos: path, plus a link when `publish.url` is set);
     whose port is bound. Older desktops on 10-19 still list and `rm`
   - `Xtigervnc` (else `Xvnc`) `:N -rendernode NODE`: GL on the GPU via
     DRI3. NODE is `video.render_node`, passed only when this Xvnc has
-    the flag (TigerVNC 1.14+); else software GL. VNC on `127.0.0.1:59NN`, which ignores all VNC input
-    (`-Accept*=0`): agents drive it over X, humans watch
+    the flag (TigerVNC 1.14+); else software GL. VNC on `127.0.0.1:59NN` accepts
+    keys and pointer events. Clipboard writes and resizing stay off
   - `desk.wm`, default `xfwm4 --compositor=off`: compositing glitches
     under Xvnc DRI3
   - Listed apps open maximized, once (`maximizeClasses` in
@@ -207,7 +207,7 @@ as the proxy strips the prefix and both forms arrive as `/`.
   before closing an interactive tab. Update: `scripts/update-novnc.sh
   VERSION`; `TestImportsResolve` checks every import is embedded
 - 🖱 control / 👁 view only: the shown screen's `rfb.viewOnly`, live.
-  Agent tabs: disabled
+  Agent tabs start view-only and return to it on disconnect
 - Hosts (`hosts.go`, `knownHosts`, every route): only a Host of
   `localhost`, an IP address (any port) or a `deskview.hosts` name,
   else 403 naming the key: a site rebinding its name to loopback is

@@ -49,8 +49,8 @@ type Desktop struct {
 	Display string `json:"display"`
 	Token   string `json:"token"`
 
-	// ViewOnly marks desk's own desktops: agents drive them over X,
-	// humans only watch.
+	// ViewOnly marks managed desktops. It sets the initial input mode
+	// for each Deskview client, independent of the current viewer.
 	ViewOnly bool `json:"viewOnly"`
 
 	// Owner is the agent that created a desk desktop; nil for :0.

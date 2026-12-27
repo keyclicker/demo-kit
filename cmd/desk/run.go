@@ -93,8 +93,8 @@ func cmdRun(args []string) error {
 		"-SecurityTypes", "None", "-AlwaysShared",
 		"-desktop", "desk "+display,
 
-		// View-only for VNC: agents drive it over X (XTEST), not VNC
-		"-AcceptKeyEvents=0", "-AcceptPointerEvents=0",
+		// Deskview gates keyboard and pointer input per connection.
+		// Keep clipboard writes and remote resizing off for everyone.
 		"-AcceptCutText=0", "-AcceptSetDesktopSize=0",
 	)
 

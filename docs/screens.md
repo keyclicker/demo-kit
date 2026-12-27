@@ -58,9 +58,12 @@ the display's recording without setting `PULSE_SINK`.
 ## deskview
 
 Open `http://127.0.0.1:8737/`. Every display is a live tab. Agent
-displays are view-only, so you can't bump the pointer mid-click. Set
-`desk.host_vnc` and your own display joins as an interactive tab. 🔊
-plays the session's sound.
+displays start in **👁 view only**. Click that button to send mouse
+and keyboard input, then click **🖱 control** to go back to watching.
+Each viewer chooses independently. Reconnecting resets agent tabs to
+view-only. Desktops started before this change need a restart to accept
+input. Set `desk.host_vnc` to include your own display, which starts
+interactive. 🔊 plays the session's sound.
 
 It also serves `publish.root` at `/files/`, so you can open recordings
 and demos from the same page.
@@ -68,7 +71,8 @@ and demos from the same page.
 ### From another machine
 
 `deskview` listens on loopback only, and has no login: anyone who reaches
-it watches your agents, and controls your display if `host_vnc` is set.
+it can control every listed desktop. The view-only toggle prevents
+accidental input. It is not an access control.
 Put something with auth in front of it, for example
 [Tailscale](https://tailscale.com/kb/1242/tailscale-serve):
 
