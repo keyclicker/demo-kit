@@ -202,6 +202,10 @@ type Deskview struct {
 	// interactive.
 	Addr string `toml:"addr"`
 
+	// MacSuper sends Mac left Command and Ctrl+Option+Command as
+	// Super and left Option as Alt on interactive displays.
+	MacSuper bool `toml:"mac_super"`
+
 	// Audio streams a PipeWire sink's sound to the page's 🔊 button.
 	Audio bool `toml:"audio"`
 
